@@ -1,0 +1,26 @@
+{% load static wagtailcore_tags i18n django_htmx %}
+
+<form method="post"
+      hx-post="{% url 'next_slide' %}?slide={{ next_slide_number }}&start_time={{ start_time }}&is_reference=True"
+      hx-target="#single_question_block"
+      hx-swap="outerHTML"
+      hx-on:click="cleanupCountdown()"
+      class="d-flex flex-column flex-grow-1 h-100">
+    {% csrf_token %}
+
+    <div class="flex-grow-1 overflow-auto p-3">
+        <div class="form-group">
+            {# <label for="reference_number">{% translate 'Referenznummer' %}</label> #}
+            <input type="text"
+                   id="reference_number"
+                   name="reference_number"
+                   class="form-control">
+        </div>
+    </div>
+
+    <div class="p-3 d-flex justify-content-end mt-auto">
+        <button type="submit" class="btn btn-primary" id="next_button">
+            {% translate 'Weiter' %}
+        </button>
+    </div>
+</form>

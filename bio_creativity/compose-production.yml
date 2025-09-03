@@ -1,0 +1,49 @@
+services:
+  creativity:
+    build:
+      context: .
+      dockerfile: Tooling/prod/Dockerfile
+    image: docr/bio_creativity
+    command: daphne -b 0.0.0.0 -p 8000 bio_creativity.asgi:application
+    # command: gunicorn --workers=4 datalab.wsgi:application --bind 0.0.0.0:8000  --timeout 600
+    volumes:
+      - creativity_media:/app/media
+      - creativity_static:/app/static
+    env_file:
+      - .env.prod
+    restart: unless-stopped
+    networks:
+      - creativity
+    depends_on:
+      - db
+      - caddy
+
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    volumes:
+      - db:/var/lib/postgresql/data
+    networks:
+      - creativity
+    env_file:
+      - .env.prod
+
+  caddy:
+    image: caddy:latest
+    ports:
+      - "8050:80"
+    volumes:
+      - creativity_media:/srv/media
+      - creativity_static:/srv/static
+      - ./Tooling/prod/Caddyfile:/etc/caddy/Caddyfile
+    networks:
+      - creativity
+    restart: unless-stopped
+
+volumes:
+  db:
+  creativity_media:
+  creativity_static:
+
+networks:
+  creativity:

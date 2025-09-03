@@ -1,0 +1,78 @@
+{% load wagtailcore_tags i18n django_htmx %}
+
+<div class="p-3 d-flex justify-content-end mt-auto">
+
+    {% if not last_page %}
+
+        {% if next_alignment != 'full_page' %}
+
+            {# Button for left right #}
+
+            {% if alignment != 'full_page' %}
+
+                {% if image %}
+
+                    {# oob für image next button #}
+                    <div id="next_button" hx-swap-oob="true">
+                        <a id="next_button"
+                           class="btn btn-primary"
+                           hx-get="{% url 'next_slide' %}?slide={{ next_slide_number }}"
+                           hx-target="#{{ next_alignment }}">
+                            oob: {% translate 'Weiter' %}
+                        </a>
+                    </div>
+
+                {% else %}
+
+                    <a id="next_button"
+                       class="btn btn-primary"
+                       hx-get="{% url 'next_slide' %}?slide={{ next_slide_number }}"
+                       hx-target="#{{ next_alignment }}">
+                        def: {% translate 'Weiter' %}
+                    </a>
+
+                {% endif %}
+
+                {# Button for full page #}
+            {% elif alignment == 'full_page' %}
+
+                <a id="next_button"
+                   class="btn btn-primary"
+                   hx-get="{% url 'next_slide' %}?slide={{ next_slide_number }}&current_style=full_page">
+                    FP: {% translate 'Weiter' %}
+                </a>
+
+            {% endif %}
+
+        {% elif next_alignment == 'full_page' %}
+            {# Button for full page #}
+
+            {% if image %}
+
+                <div id="next_button" hx-swap-oob="true">
+                    <a id="next_button"
+                       class="btn btn-primary"
+                       hx-get="{% url 'next_slide' %}?slide={{ next_slide_number }}">
+                        nFP {% translate 'Weiter' %}
+                    </a>
+                </div>
+
+            {% else %}
+                <a id="next_button"
+                   class="btn btn-primary"
+                   hx-get="{% url 'next_slide' %}?slide={{ next_slide_number }}">
+                    nFP {% translate 'Weiter' %}
+                </a>
+
+            {% endif %}
+        {% endif %}
+
+    {% else %}
+        {# never happen? #}
+        <a id="next_button"
+           class="btn btn-primary"
+           href="/">
+           {% translate 'Zurück zu Home (als neuer Nutzer)' %}
+        </a>
+    {% endif %}
+</div>

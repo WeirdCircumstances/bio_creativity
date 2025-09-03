@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load static wagtailcore_tags i18n django_htmx %}
+{# django_vite #}
+
+{% block body_class %}homepage{% endblock %}
+
+{% block extra_css %}
+{% endblock extra_css %}
+
+{% block content %}
+
+    {% comment %}
+        {% include 'home/welcome_page.html' %}
+    {% endcomment %}
+
+    <main class="container-fluid d-flex flex-column flex-grow-1 min-vh-0">
+        <div class="row flex-grow-1 min-vh-0" id="street">
+
+            {% block container %}
+                {% for block in page.main %}
+                    {% include_block block %}
+                {% endfor %}
+            {% endblock %}
+
+            {% comment %}
+            {% endcomment %}
+
+        </div>
+    </main>
+
+    {% comment %}
+        <div class="p-3 d-flex justify-content-end">
+            <a id="next_button"></a>
+        </div>
+    {% endcomment %}
+
+{% endblock content %}

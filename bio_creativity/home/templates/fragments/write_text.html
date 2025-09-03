@@ -1,0 +1,63 @@
+{% load static wagtailcore_tags i18n django_htmx %}
+
+<form method="post"
+      hx-post="{% url 'next_slide' %}?slide={{ next_slide_number }}&start_time={{ start_time }}{% if last_page %}&last_page=True{% endif %}"
+      hx-target="#single_question_block"
+      hx-swap="outerHTML"
+      class="d-flex flex-column flex-grow-1 h-100">
+    {% csrf_token %}
+    <div class=""> {# flex-grow-1 overflow-auto #}
+        <div id="formset-container">
+            <div class="form-row m-2 position-relative">
+                <textarea name="text" cols="60" {% if convergent %} rows="10" {% else %} rows="2" {% endif %} class="form-control"></textarea>
+                {% comment %}
+                    <button type="button"
+                            class="btn btn-sm btn-danger position-absolute top-0 end-0 m-1 remove-field"
+                            style="width: 1.5rem; height: 1.5rem; padding: 0;color: white"
+                            title="Feld entfernen">
+                        X
+                    </button>
+                {% endcomment %}
+            </div>
+        </div>
+
+        {% if not convergent %}
+            <button
+                    class="btn btn-secondary"
+                    type="button"
+                    hx-get="{% url 'add_text_input' %}"
+                    hx-target="#formset-container"
+                    hx-swap="beforeend">
+                {% translate '+ weiteres Feld' %}
+            </button>
+        {% endif %}
+    </div>
+
+    <div class="p-3 d-flex justify-content-end mt-auto">
+        <button type="submit" class="btn btn-primary" id="next_button">
+            {% if last_page %}
+                {% translate 'Bitte diese Seite nicht als die letzte Seite in einem Fragebogen wählen. Der Button beendet die Umfrage und leitet zur Startseite zurück.' %}
+            {% else %}
+                {% translate 'Weiter' %}
+            {% endif %}
+        </button>
+    </div>
+
+</form>
+
+<script>
+    document.addEventListener("click", function (e) {
+        if (e.target && e.target.classList.contains("remove-field")) {
+            e.preventDefault();
+            e.target.closest(".form-row").remove();
+
+            // Timer-Status nur nach dem Entfernen prüfen
+            setTimeout(() => {
+                if (window.checkTimerStatus) {
+                    console.log("Textfeld entfernt - Timer-Status wird geprüft");
+                    window.checkTimerStatus();
+                }
+            }, 100);
+        }
+    });
+</script>

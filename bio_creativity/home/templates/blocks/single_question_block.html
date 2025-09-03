@@ -1,0 +1,191 @@
+{% load static wagtailcore_tags i18n django_htmx wagtailimages_tags %}
+
+<div class="card flex-grow-1" id="single_question_block">
+    {# id="{{ alignment }}" #}
+    <div class="card-body d-flex flex-column" style="min-height: 0;"> {# text-center      justify-content-center align-items-center #}
+
+        {% if timer > 0 %}
+            <div id="countdown-timer"
+                 class="fw-bold text-center fs-4 text-white bg-dark rounded p-2"
+                 style="width: fit-content; margin: 0 auto;"
+                 data-timer-seconds="{{ timer }}">
+                ⏳ 0:{{ timer|add:0|time:"i:s" }}
+            </div>
+        {% endif %}
+
+        {% if title %}
+            <h3 class="card-title my-5">{{ title }}</h3>
+        {% endif %}
+
+        {% if arbeitsanweisung %}
+            {{ arbeitsanweisung|safe }}
+        {% endif %}
+
+        {% if textfelder %} {# Eigenen Text schreiben #}
+            {% include 'fragments/write_text.html' %}
+        {% elif reference_number %} {# Referenz Nummer abfragen #}
+            {% include 'fragments/reference_number.html' %}
+        {% else %} {# normaler Fall #}
+            {% if not last_page %}
+                <div class="p-3 d-flex justify-content-end mt-auto">
+                    <a id="next_button"
+                       class="btn btn-primary"
+                       hx-get="{% url 'next_slide' %}?slide={{ next_slide_number }}"
+                       hx-target="#{{ next_alignment }}"
+                       hx-on:click="cleanupCountdown()">
+                        {% translate 'Weiter' %}
+                    </a>
+                </div>
+            {% else %}
+                {% comment %}
+                    <div class="p-3 d-flex justify-content-end mt-auto">
+                        <a id="next_button"
+                           class="btn btn-primary"
+                           href="/">
+                            {% translate 'Beenden und zurück zur Startseite' %}
+                        </a>
+                    </div>
+                {% endcomment %}
+            {% endif %}
+        {% endif %}
+
+    </div>
+
+    <script>
+        document.addEventListener("click", function (e) {
+            if (e.target && e.target.classList.contains("remove-field")) {
+                e.preventDefault();
+                e.target.closest(".form-row").remove();
+
+                // Timer-Status nur nach dem Entfernen prüfen
+                setTimeout(() => {
+                    if (window.checkTimerStatus) {
+                        console.log("🗑️ Textfeld entfernt - Timer-Status wird geprüft");
+                        window.checkTimerStatus();
+                    }
+                }, 100);
+            }
+        });
+    </script>
+
+    {% if timer > 0 %}
+        <script>
+            document.body.addEventListener("htmx:afterSettle", function () {
+                const timer = document.getElementById("countdown-timer");
+
+                if (timer && !window.countdownInterval) {
+                    console.log("Starte Timer nach htmx-Swap");
+
+                    // Zeit aus data-Attribut lesen
+                    let initialTime = parseInt(timer.dataset.timerSeconds, 10);
+
+                    console.log("Timer-Zeit aus data-Attribut:", initialTime);
+
+                    if (initialTime && initialTime > 0) {
+                        window.startCountdown(initialTime);
+                    } else {
+                        console.warn("Keine gültige Timer-Zeit gefunden");
+                    }
+                } else {
+                    console.log("Timer läuft bereits");
+                }
+            });
+        </script>
+
+        <script>
+            function cleanupCountdown() {
+                const activeElement = document.activeElement;
+                const clickedElement = event && event.target;
+
+                console.log("🔍 cleanupCountdown aufgerufen von:", {
+                    activeElement: activeElement ? activeElement.id || activeElement.className : 'unbekannt',
+                    clickedElement: clickedElement ? clickedElement.id || clickedElement.className : 'unbekannt',
+                    eventType: event ? event.type : 'unbekannt'
+                });
+
+                if ((activeElement && activeElement.id === 'next_button') ||
+                    (clickedElement && clickedElement.id === 'next_button') ||
+                    (clickedElement && clickedElement.type === 'submit')) {
+                    console.log("Submit erkannt");
+                    window.resetTimer();
+                } else {
+                    console.log("Timer-Reset ignoriert - kein Submit");
+                }
+            }
+        </script>
+    {% endif %}
+</div>
+
+{% comment %}
+    {% if timer > 0 %}
+        <script>
+            document.body.addEventListener("htmx:afterSettle", function () {
+                const timer = document.getElementById("countdown-timer");
+
+                if (timer && !window.countdownInterval) {
+                    console.log("Timer Start nach htmx-Swap");
+
+                    const match = timer.textContent.match(/(\d+):(\d+)/);
+                    let initialTime = {{ timer }};
+                    if (match) {
+                        initialTime = parseInt(match[1], 10) * 60 + parseInt(match[2], 10);
+                    }
+
+                    window.startCountdown(initialTime);
+                } else {
+                    console.log("Timer läuft bereits");
+                }
+            });
+        </script>
+
+        <script>
+            // In Ihrem Template
+            function cleanupCountdown() {
+                window.resetTimer(); // Statt der alten Logik
+            }
+        </script>
+
+    {% endif %}
+
+{% endcomment %}
+
+
+{% comment 'Das sind die Texte die durch die Teilnehmenden geschrieben wurden. Wird nicht mehr benötigt.' %}
+
+{% include 'fragments/next_button.html' %}
+
+{% elif texts %}
+
+{% for text in texts %}
+    <div class="card flex-grow-1 my-2">
+        <div class="">
+            <a
+                    href="#"
+                    hx-post="{% url 'next_slide' %}?slide={{ next_slide_number }}"
+                    hx-vals='{"text": "{{ text|escapejs }}" }'
+                    hx-swap="none">
+                <div class="card-body d-flex flex-column text-center">
+                    {{ text }}
+                </div>
+            </a>
+        </div>
+    </div>
+
+{% endfor %}
+
+<div class="p-3 d-flex justify-content-end mt-auto">
+    {% if last_page != True %}
+        <a id="next_button"
+           class="btn btn-primary"
+           hx-get="{% url 'next_slide' %}?slide={{ next_slide_number }}"
+           hx-target="#{{ next_alignment }}">
+            {% translate 'Weiter' %}
+        </a>
+    {% else %}
+        <div id="next_button"
+             hx-target="#{{ alignment }}">
+        </div>
+    {% endif %}
+</div>
+
+{% endcomment %}

@@ -1,0 +1,22 @@
+{% load static wagtailcore_tags i18n django_htmx %}
+
+<div class="row flex-grow-1 min-vh-0" id="street" hx-swap-oob="true">
+    <div class="col-6 d-flex p-3 flex-column"
+         style="min-height: 0;"
+         id="{{ alignment }}"
+         hx-get="{% url 'next_slide' %}?slide={{ slide }}&one_time=True"
+         hx-trigger="load">
+    </div>
+
+    <div class="col-6 d-flex p-3 flex-column"
+         style="min-height: 0;"
+         id="{{ next_alignment }}"
+         hx-get="{% url 'next_slide' %}?slide={{ next_slide_number }}&one_time=True"
+         hx-trigger="load">
+    </div>
+    {% comment %}
+    {% endcomment %}
+
+</div>
+
+

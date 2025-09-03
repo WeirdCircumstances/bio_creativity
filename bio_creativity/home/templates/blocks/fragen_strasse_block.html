@@ -1,0 +1,7 @@
+{% load static wagtailcore_tags django_htmx %}
+
+<div hx-get="{% url 'next_slide' %}?slide={{ slide }}&first_slide=True"
+     hx-trigger="load">
+</div>
+
+{# <3 hallo bebe <3 viel spaß beim programmieren :) ich finde dich ganz große klasse, das ist super lieb, dass du mir frühstück und stullies machst, na wo gibts denn sowas?!  #}

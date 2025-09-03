@@ -1,0 +1,32 @@
+{% load static wagtailcore_tags django_htmx wagtailimages_tags i18n %}
+
+{% image image fill-1200x1200 as bg_img %}
+
+<div class="card d-flex flex-grow-1"
+     style="background-image: url('{{ bg_img.url }}'); background-size: cover; background-position: center;">
+    <div class="card-body p-0 d-flex flex-column flex-grow-1 ">
+
+        {% comment %}
+            {% picture image format-{avif,webp,jpeg} width-{400,800} sizes="80vw" %}
+            {% image image original class="img-fluid h-100 w-auto" %}
+
+            <div class="w-100 h-100 d-flex justify-content-center align-items-center">
+                {% image image fill-800x800 class="img-fluid w-100 h-auto" %}
+            </div>
+
+        {% endcomment %}
+
+        <div id="next_button" hx-swap-oob="true">
+            <a id="next_button"
+               class="btn btn-primary"
+               hx-get="{% url 'next_slide' %}?slide={{ next_slide_number }}"
+               hx-target="#{{ next_alignment }}"
+               hx-on:click="cleanupCountdown()">
+                {% translate 'Weiter' %}
+            </a>
+        </div>
+
+    </div>
+</div>
+
+

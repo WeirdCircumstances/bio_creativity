@@ -1,0 +1,9 @@
+{% load static wagtailcore_tags i18n django_htmx %}
+
+<div class="row flex-grow-1 min-vh-0 h-100" id="street" hx-swap-oob="true">
+    <div class="col-12 d-flex p-3 flex-column h-100" style="min-height: 0;"
+         id="full_page"
+         hx-get="{% url 'next_slide' %}?slide={{ slide }}&one_time=True"
+         hx-trigger="load">
+    </div>
+</div>
